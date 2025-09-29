@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ujicoba - Susun Kata</title>
+  <style>
+    body{font-family:'Segoe UI',Arial,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;background:#f4f4f9}
+    .card{background:white;padding:2rem;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.1);max-width:800px;width:100%}
+    h1{text-align:center;margin-top:0;color:#333}
+    .words{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
+    .word{padding:.5rem 1rem;background:#0b79d0;color:white;border-radius:8px;cursor:grab;user-select:none}
+    .dropzone{min-height:80px;border:2px dashed #bbb;border-radius:8px;padding:.5rem;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-start;align-items:center;background:#fafafa;margin-bottom:1rem}
+    textarea{width:100%;min-height:80px;margin-top:1rem;}
+    .controls{display:flex;gap:.75rem;justify-content:center;margin-top:1rem}
+    button{padding:.6rem 1.2rem;border:none;border-radius:8px;cursor:pointer;font-size:1rem}
+    #check{background:#0b79d0;color:white}
+    #reset{background:#888;color:white}
+    .feedback{text-align:center;margin-top:1rem;font-size:1.2rem;font-weight:600}
+    .correct{color:green}
+    .wrong{color:#c0392b}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>ujicoba</h1>
+    <p style="text-align:center">Susun kata berikut menjadi kalimat yang benar.</p>
+    <div class="words" id="word-bank"></div>
+
+    <div class="dropzone" id="dropzone" aria-label="tempat menyusun kata"></div>
+
+    <div class="controls">
+      <button id="check">Hasil</button>
+      <button id="reset">Reset</button>
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+  </main>
+
+  <script>
+    const wordBank = document.getElementById('word-bank');
+    const dropzone = document.getElementById('dropzone');
+    const checkBtn = document.getElementById('check');
+    const resetBtn = document.getElementById('reset');
+    const feedback = document.getElementById('feedback');
+
+    const correctOrder = ["السوق","الى","اذهب","انا"];
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function renderWords(){
+      wordBank.innerHTML = '';
+      dropzone.innerHTML = '';
+      feedback.textContent = '';
+      let shuffled = shuffle([...correctOrder]);
+      shuffled.forEach(w=>{
+        const el = document.createElement('div');
+        el.textContent = w;
+        el.className = 'word';
+        el.draggable = true;
+        el.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', w);
+          e.dataTransfer.effectAllowed = 'move';
+        });
+        wordBank.appendChild(el);
+      });
+    }
+
+    dropzone.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    });
+
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault();
+      const text = e.dataTransfer.getData('text/plain');
+      if(text){
+        const wordEl = Array.from(wordBank.children).find(c => c.textContent === text);
+        if(wordEl) wordEl.remove();
+        const newEl = document.createElement('div');
+        newEl.textContent = text;
+        newEl.className = 'word';
+        dropzone.appendChild(newEl);
+      }
+    });
+
+    checkBtn.addEventListener('click', ()=>{
+      const arranged = Array.from(dropzone.children).map(c=>c.textContent.trim());
+      if(JSON.stringify(arranged) === JSON.stringify(correctOrder)){
+        feedback.textContent = "hebat. jawaban Anda benar";
+        feedback.className = 'feedback correct';
+      } else {
+        feedback.textContent = "ulangi lagi. Jawaban Anda salah";
+        feedback.className = 'feedback wrong';
+      }
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      renderWords();
+    });
+
+    renderWords();
+  </script>
+</body>
+</html>
